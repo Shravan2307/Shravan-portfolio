@@ -128,29 +128,20 @@ section{padding:44px 0}
 .honor-icon{width:44px;height:44px;flex:none;border:2px solid var(--ink);border-radius:14px;display:grid;place-items:center}
 .honor-card h3{margin:2px 0 4px;font-size:17px}
 .honor-card p{margin:0;color:var(--muted);font-weight:600;font-size:13.5px}
-.lc-card{ background: #fff; border: 2px solid var(--ink); border-radius: var(--r-lg); box-shadow: var(--shadow-card); overflow: visible; }
-.lc-card h3{ font-size: 19px; margin: 0 0 10px; font-family: "Fredoka",sans-serif }
-.lc-card p{ font-size: 14.5px }
-.decode-visual{ display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin: 22px 0; max-width: 820px }
-.decode-cell{ border: 2px solid var(--ink); border-radius: 14px; background: #fff; padding: 14px; text-align: center; font-family: "Red Hat Mono",monospace; font-weight: 700 }
-.decode-cell span{ display: block; font-size: 12px; color: var(--muted); margin-top: 4px }
-.decode-cell.hl{ background: var(--green-soft) }
-
-/* --- LeetCode Coding Journey dashboard --- */
+/* --- LeetCode Achievements & Coding Progress dashboard --- */
 .lc-section{ padding-top: 4px; }
 .lc-header{ display: flex; flex-direction: column; gap: 8px; margin-bottom: 2px; }
 .lc-eyebrow{ font-family: "Red Hat Mono",monospace; font-size: 12px; font-weight: 800; letter-spacing: 0.4px; }
 .lc-header h2{ font-size: clamp(30px, 4vw, 40px); margin: 4px 0 2px; line-height: 1.2; letter-spacing: -0.4px; }
 .lc-note{ color: var(--muted); font-weight: 700; font-size: 15px; line-height: 1.6; margin: 0; max-width: 700px; }
-.lc-note b{ color: var(--ink); }
 .lc-dashboard{ display: grid; gap: 16px; margin-bottom: 22px; }
 .lc-hero-card{ padding: 30px 32px; position: relative; overflow: hidden; }
 .lc-stat-group{ display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; margin-bottom: 10px; }
 .lc-number{ font-family: "Fredoka",sans-serif; font-size: clamp(64px, 11vw, 130px); font-weight: 800; line-height: 1; color: var(--ink); }
 .lc-label{ font-weight: 800; font-size: clamp(20px, 3vw, 28px); color: var(--muted); }
 .lc-source{ display: block; margin-top: 8px; font-family: "Red Hat Mono",monospace; font-size: 12.5px; font-weight: 800; color: var(--muted); }
-.lc-progress-visual{ position: absolute; right: -44px; bottom: -44px; width: 360px; height: 360px; display: grid; place-items: center; opacity: 0.9; }
-.lc-window{ width: 100%; height: 100%; border: 2px solid var(--ink); border-radius: 22px; background: #fff; box-shadow: var(--shadow-card); display: grid; grid-template-rows: 42px 1fr; overflow: hidden; position: relative; }
+.lc-progress-visual{ position: absolute; right: -56px; bottom: -56px; width: 420px; height: 420px; display: grid; place-items: center; opacity: 0.92; }
+.lc-window{ width: 100%; height: 100%; border: 2px solid var(--ink); border-radius: 26px; background: #fff; box-shadow: var(--shadow-card); display: grid; grid-template-rows: 46px 1fr; overflow: hidden; position: relative; }
 .lc-bar{ display: flex; gap: 8px; padding: 0 14px; align-items: center; }
 .lc-dot{ width: 12px; height: 12px; border-radius: 50%; border: 2px solid var(--ink); flex: none; }
 .lc-dot-pink{ background: var(--pink); }
@@ -159,17 +150,17 @@ section{padding:44px 0}
 .lc-code{ padding: 16px 18px; font-family: "Red Hat Mono",monospace; font-size: 13px; line-height: 1.9; color: var(--ink); white-space: pre; position: relative; overflow: hidden; }
 .tc-kw{ color: #674BB5; font-weight: 800; }
 .tc-fn{ color: var(--deep-sky); font-weight: 800; }
+.tc-num{ color: var(--green-deep); font-weight: 800; }
 .tc-cmt{ color: var(--muted); }
-.tc-str{ color: var(--green-deep); font-weight: 800; }
 .lc-cursor{ width: 10px; height: 1.9em; background: var(--ink); position: absolute; bottom: 18px; left: 18px; animation: blink 1s infinite; border-radius: 2px; }
 @keyframes blink{ 0%,100%{ opacity: 1 } 50%{ opacity: 0 } }
-.lc-orbs{ position: absolute; top: 16px; right: 16px; display: flex; flex-direction: column; gap: 10px; pointer-events: none; }
+.lc-orbs{ position: absolute; top: 18px; right: 18px; display: flex; flex-direction: column; gap: 10px; pointer-events: none; }
 .lc-orb{ width: 14px; height: 14px; border-radius: 50%; border: 2px solid var(--ink); flex: none; box-shadow: var(--shadow-btn); }
 .lc-orb-lav{ background: var(--lav); }
 .lc-orb-pink{ background: var(--pink); }
 .lc-orb-yellow{ background: var(--yellow); }
 .lc-orb-green{ background: var(--green); }
-.lc-icon{ position: absolute; left: 18px; bottom: 16px; color: var(--ink); filter: drop-shadow(2px 2px 0 var(--ink)); flex: none; }
+.lc-icon{ position: absolute; left: 20px; bottom: 18px; color: var(--ink); filter: drop-shadow(2px 2px 0 var(--ink)); flex: none; }
 .lc-diff-grid{ display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
 .lc-diff-card{ border: 2px solid var(--ink); border-radius: 16px; padding: 16px 14px; text-align: center; background: #fff; }
 .lc-diff-card.tone-green{ background: var(--green-soft); }
@@ -178,25 +169,16 @@ section{padding:44px 0}
 .lc-diff-label{ font-family: "Red Hat Mono",monospace; font-size: 16px; font-weight: 800; color: var(--ink); display: block; margin-bottom: 6px; }
 .lc-diff-value{ font-family: "Fredoka",sans-serif; font-size: clamp(30px, 6vw, 46px); font-weight: 800; color: var(--ink); line-height: 1; }
 .lc-diff-note{ font-family: "Red Hat Mono",monospace; font-size: 11.5px; font-weight: 800; color: var(--muted); margin-top: 4px; display: block; }
-.lc-journey{ display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 22px; margin-top: 4px; }
-.lc-milestones h3, .lc-recent h3{ font-family: "Fredoka",sans-serif; font-size: 20px; margin: 0 0 14px; color: var(--ink); }
+.lc-profile-link{ grid-column: 1/-1; margin-top: 10px; display: inline-flex; align-items: center; gap: 8px; border: 2px solid var(--ink); border-radius: 14px; padding: 10px 16px; background: #fff; color: var(--ink); font-weight: 800; font-family: "Red Hat Mono",monospace; font-size: 13px; text-decoration: none; box-shadow: 3px 3px 0 var(--ink); transition: transform .18s cubic-bezier(.34,1.56,.64,1),box-shadow .18s cubic-bezier(.34,1.56,.64,1) }
+.lc-profile-link:hover{ transform: translate(-2px,-2px); box-shadow: 5px 5px 0 var(--ink) }
+.lc-profile-link:active{ transform: translate(1px,1px); box-shadow: 1px 1px 0 var(--ink) }
+.lc-journey{ display: grid; grid-template-columns: 1fr 1fr; gap: 22px; margin-top: 4px; }
+.lc-milestones h3, .lc-categories h3{ font-family: "Fredoka",sans-serif; font-size: 20px; margin: 0 0 14px; color: var(--ink); }
 .lc-milestone-track{ display: flex; flex-direction: column; gap: 12px; }
 .lc-milestone{ display: flex; align-items: center; gap: 14px; border: 2px solid var(--ink); border-radius: 14px; padding: 14px 16px; background: #fff; }
 .lc-milestone-number{ font-family: "Fredoka",sans-serif; font-size: 26px; font-weight: 800; color: var(--ink); flex: none; }
 .lc-milestone-label{ font-weight: 700; color: var(--muted); line-height: 1.45; }
 .lc-milestone-pending{ border-style: dashed; border-color: var(--outline-soft); opacity: 0.85; background: #fff; }
-.lc-history-list{ display: flex; flex-direction: column; gap: 14px; }
-.lc-history-item{ border: 2px solid var(--ink); border-radius: 16px; padding: 20px 22px; background: #fff; display: flex; flex-direction: column; gap: 12px; position: relative; }
-.lc-history-item.featured{ border-color: var(--deep-sky); background: var(--sky-soft); }
-.lc-history-item.featured::before{ content: "FEATURED"; position: absolute; top: -10px; left: 20px; background: var(--deep-sky); color: #fff; font-family: "Red Hat Mono",monospace; font-size: 10px; font-weight: 800; padding: 2px 9px; border-radius: 6px; border: 2px solid var(--ink); }
-.lc-history-top{ display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-.lc-history-tag{ font-family: "Red Hat Mono",monospace; font-size: 11px; font-weight: 800; color: var(--deep-sky); background: var(--sky-soft); border: 2px solid var(--ink); border-radius: 999px; padding: 3px 10px; }
-.lc-history-title{ font-family: "Fredoka",sans-serif; font-size: 20px; font-weight: 800; color: var(--ink); line-height: 1.25; margin: 0 0 6px; }
-.lc-history-blurb{ color: var(--muted); font-weight: 700; font-size: 14.5px; line-height: 1.6; margin: 0 0 10px; max-width: 460px; }
-.lc-history-topics{ display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; }
-.lc-history-status-line{ margin-top: 6px; }
-.lc-history-status{ font-family: "Red Hat Mono",monospace; font-size: 11.5px; font-weight: 800; border: 1.5px solid var(--ink); border-radius: 999px; padding: 3px 11px; background: #fff; color: var(--ink); }
-.lc-empty{ border: 2px dashed var(--outline-soft); border-radius: 14px; padding: 26px 22px; text-align: center; font-family: "Red Hat Mono",monospace; font-size: 13px; font-weight: 800; color: var(--muted); background: #fff; }
 .back-btn{display:inline-flex;align-items:center;gap:8px;border:2px solid var(--ink);background:#fff;border-radius:999px;padding:10px 18px;font-weight:800;box-shadow:var(--shadow-btn);margin-bottom:22px;color:var(--ink)}
 .case-hero{padding:34px 36px;display:grid;grid-template-columns:1.1fr .9fr;gap:28px;align-items:center}
 .case-hero h2{font-size:clamp(36px,4.6vw,52px);color:#4C1D95;margin:12px 0 12px}
@@ -257,6 +239,13 @@ footer.site{border-top:2px solid var(--ink);margin-top:20px;padding:22px 0 90px}
   .dock-item.active{background:var(--sky-soft);color:var(--deep-sky)}
   footer.site{padding-bottom:110px}
 }
+.lc-error{ border: 2px solid var(--ink); border-radius: 16px; padding: 22px 24px; background: #fff; display: flex; gap: 14px; align-items: flex-start; }
+.lc-error-icon{ font-size: 24px; flex: none; }
+.lc-error h3{ font-family: "Fredoka",sans-serif; font-size: 18px; margin: 0 0 6px; color: var(--ink); }
+.lc-error p{ color: var(--muted); font-weight: 700; font-size: 14px; line-height: 1.5; margin: 0 0 12px; max-width: 420px; }
+.lc-error .btn{ min-height: 40px; padding: 7px 16px; font-size: 14px }
+.lc-loading{ grid-column: 1/-1; text-align: center; padding: 26px; font-family: "Red Hat Mono",monospace; font-weight: 800; color: var(--muted); font-size: 13px; }
+
 @media(prefers-reduced-motion:reduce){
   *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
   .reveal{opacity:1;transform:none}

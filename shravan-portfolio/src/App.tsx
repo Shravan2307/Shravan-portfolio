@@ -2,11 +2,39 @@ import { useEffect, useState, type ReactNode } from 'react';
 import {
   ArrowLeft, ArrowRight, ArrowUpRight, Award, BookOpen, Check, ChevronRight, Code2, Compass,
   Copy, Cpu, ExternalLink, FileText, Github, GraduationCap, Home, Layers, Linkedin, Mail, Menu,
-  Network, Play, Rocket, ShieldCheck, Sparkles, Star, Terminal, Trophy, X, Zap,
+  Network, Play, RefreshCw, Rocket, ShieldCheck, Sparkles, Star, Terminal, Trophy, X, Zap,
 } from 'lucide-react';
 import { EMAIL, GITHUB, LINKEDIN, NEXORA_DEVPOST, NEXORA_GITHUB, NEXORA_LIVE, LEETCODE_91, projects, skillGroups, honors, type Project } from './data';
 
 type Page = 'home' | 'projects' | 'nexora' | 'about' | 'contact';
+
+interface LeetCodeStats {
+  username: string;
+  totalSolved: number;
+  easySolved: number;
+  mediumSolved: number;
+  hardSolved: number;
+  ranking: number | null;
+  lastSynced: string;
+  source: string;
+}
+
+function formatRelative(iso: string): string {
+  try {
+    const d = new Date(iso);
+    const now = new Date();
+    const diffMs = now.getTime() - d.getTime();
+    const diffMin = Math.floor(diffMs / 60000);
+    if (diffMin < 1) return 'just now';
+    if (diffMin < 60) return `${diffMin} min ago`;
+    const diffHr = Math.floor(diffMin / 60);
+    if (diffHr < 24) return `${diffHr} hr ago`;
+    const diffDay = Math.floor(diffHr / 24);
+    return `${diffDay} day${diffDay > 1 ? 's' : ''} ago`;
+  } catch {
+    return 'recently';
+  }
+}
 const NAV: { id: Page; label: string; short: string; icon: typeof Home }[] = [
   { id: 'home', label: 'Home', short: 'Home', icon: Home },
   { id: 'projects', label: 'Projects', short: 'Worlds', icon: Rocket },
@@ -413,109 +441,134 @@ function NexoraPage({ go }: { go: (p: Page) => void }) {
 }
 
 function LeetCodeSection() {
+  const [stats, setStats] = useState<LeetCodeStats | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [refreshing, setRefreshing] = useState(false);
+
+  const fetchStats = async (isRefresh = false) => {
+    if (isRefresh) setRefreshing(true);
+    else setLoading(true);
+    setError(null);
+    try {
+      const res = await fetch(`/api/leetcode?username=shravanpatel2025`, {
+        headers: { Accept: 'application/json' },
+        cache: 'no-store',
+      });
+      const json = await res.json();
+      if (!json.ok || !json.data) {
+        throw new Error(json.error || 'Failed to load LeetCode statistics.');
+      }
+      setStats(json.data);
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : 'Unknown error loading LeetCode data.');
+    } finally {
+      setLoading(false);
+      setRefreshing(false);
+    }
+  };
+
+  useEffect(() => {
+    fetchStats();
+  }, []);
+
   return (
     <section aria-label="LeetCode Coding Journey" className="lc-section">
       <div className="wrap">
         <div className="lc-header reveal">
-          <div className="lc-eyebrow">Problem-Solving Adventure</div>
-          <h2>LeetCode Coding Journey</h2>
-          <p className="lc-note">
-            <b>91 problems solved</b> — manually provided statistic. Live LeetCode statistics and difficulty-wise counts are{' '}
-            <Badge tone="badge-yellow">Planned Feature</Badge> for the Progress page.
-          </p>
+          <div className="lc-eyebrow">My LeetCode Journey</div>
+          <h2>LeetCode Achievements & Coding Progress</h2>
+          <p className="lc-note">Every problem solved is another step towards becoming a better problem solver.</p>
         </div>
 
-        <div className="lc-dashboard reveal">
-          <div className="lc-card lc-hero-card">
-            <div className="lc-stat-group">
-              <span className="lc-number">91</span>
-              <span className="lc-label">Problems Solved</span>
-            </div>
-            <span className="lc-source">Manually provided · Automatic sync planned on Progress page</span>
-            <div className="lc-progress-visual" aria-hidden="true">
-              <div className="lc-window">
-                <div className="lc-bar">
-                  <span className="lc-dot lc-dot-pink" />
-                  <span className="lc-dot lc-dot-yellow" />
-                  <span className="lc-dot lc-dot-green" />
-                </div>
-                <div className="lc-code">
-                  <div className="lc-line"><span className="tc-kw">function</span> <span className="tc-fn">journey</span>(){' {'}</div>
-                  <div className="lc-line"><span className="tc-cmt">// 91 problems solved</span></div>
-                  <div className="lc-line"><span className="tc-kw">return</span> <span className="tc-str">'keep learning'</span>;</div>
-                  <div className="lc-line">{')'}</div>
-                  <div className="lc-cursor" />
-                </div>
-              </div>
-              <div className="lc-orbs">
-                <span className="lc-orb lc-orb-lav" />
-                <span className="lc-orb lc-orb-pink" />
-                <span className="lc-orb lc-orb-yellow" />
-                <span className="lc-orb lc-orb-green" />
-              </div>
-              <Code2 size={20} className="lc-icon" />
+        {error ? (
+          <div className="lc-error reveal">
+            <span className="lc-error-icon">&#x26A0;</span>
+            <div>
+              <h3>Unable to sync LeetCode statistics</h3>
+              <p>{error}</p>
+              <button className="btn btn-primary btn-sm" onClick={() => fetchStats(true)}>
+                {refreshing ? <RefreshCw size={14} /> : <RefreshCw size={14} />} Retry
+              </button>
             </div>
           </div>
-          <div className="lc-diff-grid">
-            {[
-              { label: 'Easy', tone: 'green' },
-              { label: 'Medium', tone: 'yellow' },
-              { label: 'Hard', tone: 'pink' },
-            ].map(d => (
-              <div key={d.label} className={`lc-diff-card tone-${d.tone}`}>
-                <span className="lc-diff-label">{d.label}</span>
-                <span className="lc-diff-value">—</span>
-                <span className="lc-diff-note">Difficulty sync pending</span>
+        ) : (
+          <>
+            <div className="lc-dashboard reveal">
+              <div className="lc-card lc-hero-card">
+                <div className="lc-stat-group">
+                  <span className="lc-number">{stats?.totalSolved ?? 0}</span>
+                  <span className="lc-label">Problems Solved</span>
+                </div>
+                <span className="lc-source">
+                  {stats ? `Live from LeetCode · Last synced ${formatRelative(stats.lastSynced)}` : 'Loading…'}
+                </span>
+                <div className="lc-progress-visual" aria-hidden="true">
+                  <div className="lc-window">
+                    <div className="lc-bar">
+                      <span className="lc-dot lc-dot-pink" />
+                      <span className="lc-dot lc-dot-yellow" />
+                      <span className="lc-dot lc-dot-green" />
+                    </div>
+                    <div className="lc-code">
+                      <div className="lc-line"><span className="tc-kw">const</span> <span className="tc-fn">journey</span> = <span className="tc-num">{stats?.totalSolved ?? 0}</span>;</div>
+                      <div className="lc-line"><span className="tc-cmt">// problems solved &amp; counting</span></div>
+                      <div className="lc-line">{'}'}</div>
+                      <div className="lc-cursor" />
+                    </div>
+                  </div>
+                  <div className="lc-orbs">
+                    <span className="lc-orb lc-orb-lav" />
+                    <span className="lc-orb lc-orb-pink" />
+                    <span className="lc-orb lc-orb-yellow" />
+                    <span className="lc-orb lc-orb-green" />
+                  </div>
+                  <Code2 size={20} className="lc-icon" />
+                </div>
               </div>
-            ))}
-          </div>
-        </div>
+              <div className="lc-diff-grid">
+                {[
+                  { label: 'Total', value: stats?.totalSolved ?? 0, tone: 'green' },
+                  { label: 'Easy', value: stats?.easySolved ?? 0, tone: 'yellow' },
+                  { label: 'Medium', value: stats?.mediumSolved ?? 0, tone: 'pink' },
+                  { label: 'Hard', value: stats?.hardSolved ?? 0, tone: 'green' },
+                ].map(d => (
+                  <div key={d.label} className={`lc-diff-card tone-${d.tone}`}>
+                    <span className="lc-diff-label">{d.label}</span>
+                    <span className="lc-diff-value">{d.value}</span>
+                    <span className="lc-diff-note">{d.label === 'Total' ? 'Live from LeetCode' : 'Difficulty breakdown'}</span>
+                  </div>
+                ))}
+                <a className="lc-profile-link" href="https://leetcode.com/progress/?date=2026-10-03" target="_blank" rel="noreferrer">
+                  <span className="lc-profile-text">View My LeetCode Progress <ArrowUpRight size={14} /></span>
+                </a>
+              </div>
+              {loading && <div className="lc-loading">Synchronizing with LeetCode…</div>}
+            </div>
 
-        <div className="lc-journey reveal">
-          <div className="lc-milestones">
-            <h3>Coding Milestones</h3>
-            <div className="lc-milestone-track">
-              <div className="lc-milestone">
-                <span className="lc-milestone-number">91</span>
-                <span className="lc-milestone-label">Problems solved (manually provided)</span>
+            <div className="lc-journey reveal">
+              <div className="lc-milestones">
+                <h3>Coding Milestones</h3>
+                <div className="lc-milestone-track">
+                  <div className="lc-milestone">
+                    <span className="lc-milestone-number">{stats?.totalSolved ?? 0}</span>
+                    <span className="lc-milestone-label">Problems solved (live from LeetCode)</span>
+                  </div>
+                  <div className="lc-milestone lc-milestone-pending">
+                    <span className="lc-milestone-number">—</span>
+                    <span className="lc-milestone-label">Next milestone · auto-tracked after Progress page integration</span>
+                  </div>
+                </div>
               </div>
-              <div className="lc-milestone lc-milestone-pending">
-                <span className="lc-milestone-number">—</span>
-                <span className="lc-milestone-label">Next milestone · auto-tracked after Progress page integration</span>
+              <div className="lc-recent">
+                <h3>Recent Problem History</h3>
+                <div className="lc-history-list">
+                  <div className="lc-empty">Solved problems will appear here automatically once the Progress page integration is built.<br /><br />No problem history is assumed or displayed until it can be verified.</div>
+                </div>
               </div>
             </div>
-          </div>
-          <div className="lc-recent">
-            <h3>Recent Problem History</h3>
-            <div className="lc-history-list">
-              <article className="lc-history-item featured">
-                <div className="lc-history-top">
-                  <span className="lc-history-tag">Featured Problem</span>
-                  <Badge tone="badge-yellow">Medium</Badge>
-                </div>
-                <div className="lc-history-title">91. Decode Ways</div>
-                <p className="lc-history-blurb">Count valid ways to decode a digit string (“1” → A … “26” → Z) using dynamic programming and string manipulation. The problem number 91 is separate from the 91 problems solved.</p>
-                <div className="lc-history-topics">
-                  <span className="chip">Dynamic Programming</span>
-                  <span className="chip">String</span>
-                </div>
-                <div className="lc-history-status-line">
-                  <span className="lc-history-status">Solution status not verified via LeetCode API</span>
-                </div>
-                <div className="decode-visual" aria-label="Decoding 226 into BBF, VF and BZ — 3 ways">
-                  <div className="decode-cell">2 · 2 · 6<span>→ BBF</span></div>
-                  <div className="decode-cell hl">22 · 6<span>→ VF</span></div>
-                  <div className="decode-cell">2 · 26<span>→ BZ</span></div>
-                </div>
-                <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap', alignItems: 'center', marginTop: 10 }}>
-                  <a className="btn btn-primary" href={LEETCODE_91} target="_blank" rel="noreferrer">View on LeetCode <ArrowUpRight size={15} /></a>
-                  <span className="mono" style={{ fontSize: 12.5, color: 'var(--muted)' }}>DP State Transition · dp[i]</span>
-                </div>
-              </article>
-              <div className="lc-empty">Newly solved problems appear here automatically once the Progress page integration is built.</div>
-            </div>
-          </div>
-        </div>
+          </>
+        )}
       </div>
     </section>
   );
