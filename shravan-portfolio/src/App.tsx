@@ -414,51 +414,110 @@ function NexoraPage({ go }: { go: (p: Page) => void }) {
 
 function LeetCodeSection() {
   return (
-    <div className="sticker lc-card">
-      <div className="lc-top">
-        <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
-          <Badge tone="badge-sky">Problem-Solving Adventure</Badge>
-          <Badge tone="badge-yellow">Planned Feature — Not Yet Implemented</Badge>
+    <section aria-label="LeetCode Coding Journey" className="lc-section">
+      <div className="wrap">
+        <div className="lc-header reveal">
+          <div className="lc-eyebrow">Problem-Solving Adventure</div>
+          <h2>LeetCode Coding Journey</h2>
+          <p className="lc-note">
+            <b>91 problems solved</b> — manually provided statistic. Live LeetCode statistics and difficulty-wise counts are{' '}
+            <Badge tone="badge-yellow">Planned Feature</Badge> for the Progress page.
+          </p>
         </div>
-        <span className="mono" style={{ fontSize: 12, color: 'var(--muted)' }}>Coding Journey · LeetCode</span>
-      </div>
-      <h3>91. Decode Ways</h3>
-      <p>Given a string of digits where “1” maps to A through “26” mapping to Z, count the total number of valid ways to decode the message using overlapping subproblems.</p>
-      <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-        <span className="chip">Dynamic Programming</span><span className="chip">String</span><span className="chip">Algorithmic Problem Solving</span>
-        <Badge tone="badge-yellow">Medium</Badge>
-      </div>
-      <div className="decode-visual" aria-label="Decoding 226 into BBF, VF and BZ — 3 ways">
-        <div className="decode-cell">2 · 2 · 6<span>→ BBF</span></div>
-        <div className="decode-cell hl">22 · 6<span>→ VF</span></div>
-        <div className="decode-cell">2 · 26<span>→ BZ</span></div>
-      </div>
-      <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap', alignItems: 'center' }}>
-        <a className="btn btn-primary" href={LEETCODE_91} target="_blank" rel="noreferrer">View on LeetCode <ExternalLink size={15} /></a>
-        <span className="mono" style={{ fontSize: 12.5, color: 'var(--muted)' }}>DP State Transition · dp[i]</span>
-      </div>
 
-      <div className="lc-grid">
-        <div className="sticker lc-panel">
-          <h4>LeetCode Overview</h4>
-          <p style={{ color: 'var(--muted)', fontWeight: 600 }}>Live solved counts and profile synchronization are intentionally omitted until the Progress page integration is built.</p>
-          <div className="difficulty-row">
-            <div className="diff-box" style={{ background: 'var(--green-soft)' }}>Easy<small>Sync Pending</small></div>
-            <div className="diff-box" style={{ background: 'var(--yellow-soft)' }}>Medium<small>Planned</small></div>
-            <div className="diff-box" style={{ background: 'var(--pink-soft)' }}>Hard<small>Planned</small></div>
+        <div className="lc-dashboard reveal">
+          <div className="lc-card lc-hero-card">
+            <div className="lc-stat-group">
+              <span className="lc-number">91</span>
+              <span className="lc-label">Problems Solved</span>
+            </div>
+            <span className="lc-source">Manually provided · Automatic sync planned on Progress page</span>
+            <div className="lc-progress-visual" aria-hidden="true">
+              <div className="lc-window">
+                <div className="lc-bar">
+                  <span className="lc-dot lc-dot-pink" />
+                  <span className="lc-dot lc-dot-yellow" />
+                  <span className="lc-dot lc-dot-green" />
+                </div>
+                <div className="lc-code">
+                  <div className="lc-line"><span className="tc-kw">function</span> <span className="tc-fn">journey</span>(){' {'}</div>
+                  <div className="lc-line"><span className="tc-cmt">// 91 problems solved</span></div>
+                  <div className="lc-line"><span className="tc-kw">return</span> <span className="tc-str">'keep learning'</span>;</div>
+                  <div className="lc-line">{')'}</div>
+                  <div className="lc-cursor" />
+                </div>
+              </div>
+              <div className="lc-orbs">
+                <span className="lc-orb lc-orb-lav" />
+                <span className="lc-orb lc-orb-pink" />
+                <span className="lc-orb lc-orb-yellow" />
+                <span className="lc-orb lc-orb-green" />
+              </div>
+              <Code2 size={20} className="lc-icon" />
+            </div>
           </div>
-          <div className="planned">LeetCode Profile URL — Pending Repository Link<br />Future Progress page will plot solved questions, difficulty growth, and coding streaks over time.</div>
+          <div className="lc-diff-grid">
+            {[
+              { label: 'Easy', tone: 'green' },
+              { label: 'Medium', tone: 'yellow' },
+              { label: 'Hard', tone: 'pink' },
+            ].map(d => (
+              <div key={d.label} className={`lc-diff-card tone-${d.tone}`}>
+                <span className="lc-diff-label">{d.label}</span>
+                <span className="lc-diff-value">—</span>
+                <span className="lc-diff-note">Difficulty sync pending</span>
+              </div>
+            ))}
+          </div>
         </div>
-        <div className="sticker lc-panel">
-          <h4>Solving History</h4>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', border: '2px solid var(--ink)', borderRadius: 12, padding: '12px 14px', background: '#fff' }}>
-            <span style={{ fontWeight: 800 }}>91. Decode Ways<br /><small className="mono" style={{ color: 'var(--muted)' }}>DP · String</small></span>
-            <Badge tone="badge-yellow">Medium</Badge>
+
+        <div className="lc-journey reveal">
+          <div className="lc-milestones">
+            <h3>Coding Milestones</h3>
+            <div className="lc-milestone-track">
+              <div className="lc-milestone">
+                <span className="lc-milestone-number">91</span>
+                <span className="lc-milestone-label">Problems solved (manually provided)</span>
+              </div>
+              <div className="lc-milestone lc-milestone-pending">
+                <span className="lc-milestone-number">—</span>
+                <span className="lc-milestone-label">Next milestone · auto-tracked after Progress page integration</span>
+              </div>
+            </div>
           </div>
-          <div className="planned" style={{ marginTop: 14 }}>Future entries slot — new solved problems will appear here automatically in a future release.<br /><br />Planned Feature — Not Yet Implemented</div>
+          <div className="lc-recent">
+            <h3>Recent Problem History</h3>
+            <div className="lc-history-list">
+              <article className="lc-history-item featured">
+                <div className="lc-history-top">
+                  <span className="lc-history-tag">Featured Problem</span>
+                  <Badge tone="badge-yellow">Medium</Badge>
+                </div>
+                <div className="lc-history-title">91. Decode Ways</div>
+                <p className="lc-history-blurb">Count valid ways to decode a digit string (“1” → A … “26” → Z) using dynamic programming and string manipulation. The problem number 91 is separate from the 91 problems solved.</p>
+                <div className="lc-history-topics">
+                  <span className="chip">Dynamic Programming</span>
+                  <span className="chip">String</span>
+                </div>
+                <div className="lc-history-status-line">
+                  <span className="lc-history-status">Solution status not verified via LeetCode API</span>
+                </div>
+                <div className="decode-visual" aria-label="Decoding 226 into BBF, VF and BZ — 3 ways">
+                  <div className="decode-cell">2 · 2 · 6<span>→ BBF</span></div>
+                  <div className="decode-cell hl">22 · 6<span>→ VF</span></div>
+                  <div className="decode-cell">2 · 26<span>→ BZ</span></div>
+                </div>
+                <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap', alignItems: 'center', marginTop: 10 }}>
+                  <a className="btn btn-primary" href={LEETCODE_91} target="_blank" rel="noreferrer">View on LeetCode <ArrowUpRight size={15} /></a>
+                  <span className="mono" style={{ fontSize: 12.5, color: 'var(--muted)' }}>DP State Transition · dp[i]</span>
+                </div>
+              </article>
+              <div className="lc-empty">Newly solved problems appear here automatically once the Progress page integration is built.</div>
+            </div>
+          </div>
         </div>
       </div>
-    </div>
+    </section>
   );
 }
 
