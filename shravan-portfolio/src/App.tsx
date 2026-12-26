@@ -1,173 +1,658 @@
-import { useState } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import {
-  Activity, ArrowDownRight, ArrowUpRight, Award, Box, Braces, Check,
-  ChevronRight, Code2, Copy, Cpu, ExternalLink, GitBranch, Github,
-  GraduationCap, Layers3, Linkedin, Mail, Menu, Network, Radio,
-  ShieldCheck, Terminal, Trophy, X, Zap,
+  ArrowLeft, ArrowRight, ArrowUpRight, Award, BookOpen, Check, ChevronRight, Code2, Compass,
+  Copy, Cpu, ExternalLink, FileText, Github, GraduationCap, Home, Layers, Linkedin, Mail, Menu,
+  Network, Play, Rocket, ShieldCheck, Sparkles, Star, Terminal, Trophy, X, Zap,
 } from 'lucide-react';
+import { EMAIL, GITHUB, LINKEDIN, NEXORA_DEVPOST, NEXORA_GITHUB, NEXORA_LIVE, LEETCODE_91, projects, skillGroups, honors, type Project } from './data';
 
-type IconType = typeof Code2;
-const nav = [
-  { id: 'home', label: 'Home', icon: Layers3 },
-  { id: 'projects', label: 'Projects', icon: Cpu },
-  { id: 'open-source', label: 'Open Source', icon: Box },
-  { id: 'skills', label: 'Skills', icon: Braces },
-  { id: 'achievements', label: 'Honors', icon: Trophy },
-  { id: 'contact', label: 'Contact', icon: Radio },
+type Page = 'home' | 'projects' | 'nexora' | 'about' | 'contact';
+const NAV: { id: Page; label: string; short: string; icon: typeof Home }[] = [
+  { id: 'home', label: 'Home', short: 'Home', icon: Home },
+  { id: 'projects', label: 'Projects', short: 'Worlds', icon: Rocket },
+  { id: 'about', label: 'About & Skills', short: 'Skills', icon: Layers },
+  { id: 'contact', label: 'Contact', short: 'Say Hi', icon: Mail },
 ];
 
-function SectionLabel({ icon: Icon, children, right }: { icon: IconType; children: React.ReactNode; right?: string }) {
-  return <div className="section-label"><span><Icon size={14} />{children}</span>{right && <small>{right}</small>}</div>;
+function useReveal() {
+  useEffect(() => {
+    const els = document.querySelectorAll('.reveal');
+    const io = new IntersectionObserver((entries) => entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); }), { threshold: 0.08 });
+    els.forEach(el => io.observe(el));
+    return () => io.disconnect();
+  });
 }
-function Tag({ children, tone = '' }: { children: React.ReactNode; tone?: string }) {
-  return <span className={`tag ${tone}`}>{children}</span>;
+function Reveal({ children, className = '' }: { children: ReactNode; className?: string }) {
+  return <div className={`reveal ${className}`}>{children}</div>;
 }
-function Architecture({ variant }: { variant: 'trust' | 'rl' | 'cloud' }) {
-  if (variant === 'trust') return <div className="architecture trust-architecture">
-    <div className="arch-node cyan"><ShieldCheck size={16}/><b>MERCHANT</b><small>Identity signals</small></div><span className="arch-line"/><div className="arch-node"><Network size={16}/><b>INVESTIGATE</b><small>Risk evidence</small></div><span className="arch-line"/><div className="arch-node green"><Check size={16}/><b>DECISION</b><small>Review / proceed</small></div>
-  </div>;
-  if (variant === 'rl') return <div className="architecture rl-architecture">
-    <div className="arch-node violet"><Cpu size={16}/><b>AGENT</b><small>D3QN policy</small></div><span className="arch-line"/><div className="arch-node"><Activity size={16}/><b>ENVIRONMENT</b><small>VM cluster</small></div><span className="arch-line"/><div className="arch-node green"><Zap size={16}/><b>REWARD</b><small>SLA · latency</small></div>
-  </div>;
-  return <div className="pipeline"><div><small>01 / PREDICT</small><b>CNN-LSTM</b><span>Workload forecast</span></div><ChevronRight/><div><small>02 / OPTIMIZE</small><b>GA · PSO</b><span>Resource search</span></div><ChevronRight/><div><small>03 / DECIDE</small><b>Autoscaling</b><span>Scale / hold</span></div></div>;
+function Badge({ children, tone = '' }: { children: ReactNode; tone?: string }) {
+  return <span className={`badge ${tone}`}>{children}</span>;
 }
-function ProjectCard({ index, code, title, subtitle, description, contribution, stack, variant, href, status }: {
-  index: string; code: string; title: string; subtitle: string; description: string; contribution: string[]; stack: string[]; variant: 'trust'|'rl'|'cloud'; href: string; status: string;
-}) {
-  return <article className="project-card">
-    <div className="project-topline"><span>{index} / {code}</span><Tag tone={status.includes('REVIEW') ? 'violet' : 'green'}>{status}</Tag></div>
-    <div className="project-heading"><div><h3>{title}</h3><p className="project-subtitle">{subtitle}</p></div><a className="icon-link" href={href} target="_blank" rel="noreferrer" aria-label={`Open ${title} repository`}><ArrowUpRight size={19}/></a></div>
-    <p className="project-description">{description}</p>
-    <Architecture variant={variant}/>
-    <div className="execution"><span className="micro-label">ENGINEERING EXECUTION</span>{contribution.map((item, i) => <p key={i}><Check size={13}/>{item}</p>)}</div>
-    <div className="tag-row">{stack.map(item => <Tag key={item}>{item}</Tag>)}</div>
-    <a className="project-link" href={href} target="_blank" rel="noreferrer"><Code2 size={14}/> Inspect repository <ArrowUpRight size={14}/></a>
-  </article>;
-}
-function App() {
-  const [active, setActive] = useState('home');
-  const [mobileMenu, setMobileMenu] = useState(false);
-  const [copied, setCopied] = useState(false);
-  const email = 'sp236903@gmail.com';
-  const goTo = (id: string) => { setActive(id); setMobileMenu(false); document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' }); };
-  const copyEmail = async () => { await navigator.clipboard.writeText(email); setCopied(true); window.setTimeout(() => setCopied(false), 1800); };
 
-  return <div className="app-shell">
-    <div className="ambient-grid" aria-hidden="true"/>
+function Header({ page, go }: { page: Page; go: (p: Page) => void }) {
+  const [open, setOpen] = useState(false);
+  const active = page === 'nexora' ? 'projects' : page;
+  return (
     <header className="topbar">
-      <button className="brand-mark" onClick={() => goTo('home')} aria-label="Go to home">SP</button>
-      <div className="identity"><span className="live-dot"/> <b>BUILDING / LEARNING / CONTRIBUTING</b><small>CSE @ VIT CHENNAI · '29</small></div>
-      <nav className="desktop-nav" aria-label="Main navigation">{nav.map(item => <button key={item.id} className={active === item.id ? 'nav-item active' : 'nav-item'} onClick={() => goTo(item.id)}>{item.label}</button>)}</nav>
-      <button className="mobile-menu-button" onClick={() => setMobileMenu(v => !v)} aria-label="Toggle navigation">{mobileMenu ? <X/> : <Menu/>}</button>
-      <a className="header-contact" href="mailto:sp236903@gmail.com"><Mail size={15}/> <span>LET'S TALK</span></a>
-      {mobileMenu && <div className="mobile-menu">{nav.map(item => <button key={item.id} onClick={() => goTo(item.id)}>{item.label}<ArrowUpRight size={14}/></button>)}</div>}
+      <div className="wrap topbar-in">
+        <button className="logo" onClick={() => go('home')} aria-label="Shravan.world — go to home">
+          <span className="logo-badge"><Rocket size={19} /></span> Shravan.world
+        </button>
+        <nav className="pill-nav" aria-label="Main navigation">
+          {NAV.map(n => <button key={n.id} className={active === n.id ? 'active' : ''} onClick={() => go(n.id)} aria-current={active === n.id ? 'page' : undefined}>{n.label}</button>)}
+        </nav>
+        <span className="avail"><span className="live-dot" /> Open to Internships</span>
+        <a className="icon-btn" href={GITHUB} target="_blank" rel="noreferrer" aria-label="GitHub — Shravan2307"><Code2 size={18} /></a>
+        <button className="icon-btn menu-btn" onClick={() => setOpen(v => !v)} aria-label="Toggle menu" aria-expanded={open}>{open ? <X size={19} /> : <Menu size={19} />}</button>
+      </div>
+      {open && (
+        <div className="mobile-menu">
+          {NAV.map(n => <button key={n.id} className={active === n.id ? 'active' : ''} onClick={() => { go(n.id); setOpen(false); }}>{n.label}<ArrowUpRight size={16} /></button>)}
+        </div>
+      )}
     </header>
-
-    <main>
-      <section id="home" className="hero section-wrap">
-        <div className="hero-copy">
-          <div className="eyebrow"><span className="eyebrow-dot"/> SYSTEMS / AI / OPEN SOURCE <span className="eyebrow-divider">·</span> INDIA</div>
-          <h1>Building systems.<br/><em>Solving hard<br className="mobile-break"/> problems.</em></h1>
-          <p className="hero-lede">I'm Shravan, a Computer Science undergraduate at VIT Chennai. I build backend systems, explore applied AI/ML, and learn by contributing to real software.</p>
-          <div className="hero-actions">
-            <a className="button button-primary" href="https://github.com/Shravan2307" target="_blank" rel="noreferrer"><Github size={16}/> GitHub <span className="button-detail">/Shravan2307</span><ArrowUpRight size={14}/></a>
-            <a className="button button-secondary" href="https://www.linkedin.com/in/shravanpatel1005/" target="_blank" rel="noreferrer"><Linkedin size={16}/> LinkedIn <ArrowUpRight size={14}/></a>
-          </div>
-          <div className="hero-meta"><span><span className="live-dot"/> OPEN TO LEARNING & COLLABORATION</span><span>BASED IN INDIA</span></div>
-        </div>
-        <div className="hero-console panel">
-          <div className="console-title"><div className="window-dots"><i/><i/><i/></div><span>shravan@systems-node:~</span><Tag>PROFILE.SYS</Tag></div>
-          <div className="console-body">
-            <p><span className="prompt">shravan@node:~$</span> whoami</p><div className="console-output">shravan_patel <span>[CSE @ VIT Chennai '29]</span></div>
-            <p><span className="prompt">shravan@node:~$</span> current_focus</p><div className="console-output violet-text">["Backend Engineering", "Applied AI/ML", "Open Source"]</div>
-            <p><span className="prompt">shravan@node:~$</span> philosophy</p><div className="console-output">Build it. Test it. Understand it.</div>
-            <p className="console-last"><span className="prompt">shravan@node:~$</span><span className="cursor"/></p>
-          </div>
-          <div className="console-footer"><span><Activity size={13}/> PERSONAL SYSTEM STATUS</span><span className="status-ok">● ONLINE</span></div>
-        </div>
-        <div className="hero-stats">
-          <div className="stat panel"><span>GSSoC GLOBAL RANK</span><b>#536</b><small>2026 · USER-REPORTED</small></div>
-          <div className="stat panel"><span>MERGED PULL REQUESTS</span><b>42</b><small>ACROSS 2 REPOSITORIES</small></div>
-          <div className="stat panel"><span>GSSoC STANDING</span><b className="cyan-text">TOP 2%</b><small>7,720 POINTS</small></div>
-          <div className="stat panel"><span>JEE MAIN</span><b>96.41<small className="unit">%ile</small></b><small>ACADEMIC MILESTONE</small></div>
-        </div>
-        <div className="scroll-cue"><span>SCROLL TO EXPLORE</span><ArrowDownRight size={15}/></div>
-      </section>
-
-      <section id="projects" className="section-wrap content-section">
-        <SectionLabel icon={Cpu} right="SELECTED ENGINEERING WORK">01 / PROJECTS</SectionLabel>
-        <div className="section-heading"><div><h2>Systems I've worked on.</h2><p>Projects built around real engineering problems, from payment risk to intelligent resource allocation.</p></div><span className="section-index">03 FEATURED</span></div>
-        <div className="projects-grid">
-          <ProjectCard index="PRJ_01" code="CHECKOUT_RISK" title="TrustOra" subtitle="AI checkout risk investigation · PayPal AI Hackathon" description="Investigates who a checkout would really pay before money is captured. It brings merchant signals together and explains risk evidence before a buyer decides how to proceed." contribution={["Built backend services and PayPal Sandbox payment orchestration.","Integrated PostgreSQL / Supabase investigation history and configured the LLM explanation layer.","Worked on evidence-state handling, audit-data protection, and API deployment fixes."]} stack={['TypeScript','React','Node.js','Express','PostgreSQL','PayPal Sandbox','LLM']} variant="trust" href="https://github.com/Shravan2307/paypal-hackathon" status="TEAM PROJECT"/>
-          <ProjectCard index="PRJ_02" code="RL_TASK_SCHEDULER" title="AI Cloud Load Balancer" subtitle="D3QN-based task scheduling" description="Explores reinforcement-learning-based scheduling across heterogeneous virtual machines, balancing service-level violations, latency, overload, and resource imbalance." contribution={["Modelled VM task scheduling as a Markov Decision Process.","Implemented Dueling Double DQN with replay, epsilon-greedy exploration, and soft target updates.","Designed multi-objective rewards and compared against baseline schedulers."]} stack={['Python','PyTorch','Gymnasium','FastAPI','WebSockets','React']} variant="rl" href="https://github.com/Shravan2307/AICloudLoadBalancer" status="PR UNDER REVIEW"/>
-          <ProjectCard index="PRJ_03" code="CLOUD_OPTIMIZATION" title="DPSO-GA Resource Optimizer" subtitle="Cloud resource optimization · research prototype extension" description="An end-to-end pipeline that combines workload prediction with GA, PSO, and hybrid optimization to support cloud scale-out, scale-in, and maintain decisions." contribution={["Connected workload ingestion and CNN-LSTM demand prediction.","Compared GA, PSO, and PSO-GA using a shared optimization objective.","Added FastAPI, a Streamlit dashboard, tests, and a simulation-first AWS adapter."]} stack={['Python','CNN-LSTM','GA / PSO','FastAPI','Streamlit','Docker']} variant="cloud" href="https://github.com/Shravan2307/dpsoga-cloud-load-balancer" status="RESEARCH EXTENSION"/>
-        </div>
-        <article className="side-project panel"><div className="side-project-icon"><GitBranch/></div><div className="side-project-copy"><div className="project-topline"><span>OSS_WORK / GRAPHQL</span><Tag>VITEST SUITE</Tag></div><h3>Data Density Heatmap</h3><p>Investigated a pagination edge case where a collection changes during an offset-based multi-page fetch, then implemented a fallback improvement with Vitest coverage.</p><small>CHANGE IS ON MY FORK · NOT YET MERGED UPSTREAM</small></div><a className="icon-link" href="https://github.com/Shravan2307/data-density-heatmap-application" target="_blank" rel="noreferrer"><ArrowUpRight/></a></article>
-      </section>
-
-      <section id="open-source" className="section-wrap content-section">
-        <SectionLabel icon={GitBranch} right="PUBLIC REPOSITORY CONTRIBUTIONS">02 / OPEN SOURCE</SectionLabel>
-        <div className="section-heading"><div><h2>Learning in the open.</h2><p>Working in existing codebases, understanding unfamiliar systems, and shipping reviewed changes.</p></div><Tag tone="green">GSSoC '26</Tag></div>
-        <div className="oss-layout">
-          <div className="oss-main panel">
-            <div className="oss-head"><div><span className="micro-label">GLOBAL BENCHMARK / 2026</span><h3>GirlScript Summer of Code</h3><p>Open-source contributor</p></div><div className="trophy-mark"><Award size={27}/></div></div>
-            <div className="oss-metrics"><div><small>GLOBAL RANK</small><b>#536</b></div><div><small>POINTS</small><b>7,720</b></div><div><small>MERGED PRs</small><b>42</b></div><div><small>BADGES</small><b>12</b></div></div>
-            <div className="rank-track"><div/><span>TOP 2% · USER-REPORTED LEADERBOARD FIGURES</span></div>
-            <div className="featured-pr"><div className="pr-meta"><span>FEATURED MERGED CONTRIBUTION</span><Tag tone="green">MERGED</Tag></div><div className="pr-title-row"><div className="pr-number">PR<br/><b>#7232</b></div><div><h4>Particle Physics + Web Audio Synth Pipeline</h4><p>100 Days 100 Web Projects</p></div></div><p>Implemented a high-frequency particle physics loop connected to a Web Audio synthesizer pipeline.</p><a href="https://github.com/dhairyagothi/100_days_100_web_project/pull/7232" target="_blank" rel="noreferrer" className="text-link">Inspect merged pull request <ArrowUpRight size={14}/></a></div>
-          </div>
-          <div className="oss-aside">
-            <div className="panel mini-panel"><span className="micro-label">COHORT REACH</span><b>43,000+</b><small>PARTICIPANTS · PROGRAM FIGURE</small></div>
-            <div className="panel mini-panel"><span className="micro-label">REPOSITORIES</span><b>02</b><small>CONTRIBUTION REPOSITORIES</small></div>
-            <div className="manifesto panel"><Code2 size={17}/><span className="micro-label">ENGINEERING MANIFESTO</span><blockquote>“Understand the codebase. Make the change useful. Prove it with tests.”</blockquote><small>SHRAVAN PATEL / WORKING PRINCIPLE</small></div>
-            <a className="button button-secondary full-button" href="https://github.com/Shravan2307" target="_blank" rel="noreferrer"><Github size={16}/> Explore GitHub profile <ArrowUpRight size={14}/></a>
-          </div>
-        </div>
-      </section>
-
-      <section id="skills" className="section-wrap content-section">
-        <SectionLabel icon={Braces} right="TOOLS I HAVE WORKED WITH">03 / TECHNICAL SKILLS</SectionLabel>
-        <div className="section-heading"><div><h2>A practical engineering toolkit.</h2><p>Grouped by where I have applied these tools. No arbitrary skill percentages.</p></div><span className="section-index">STACK / 01</span></div>
-        <div className="skills-grid">
-          <SkillGroup icon={Code2} title="LANGUAGES" detail="CORE" items={['Python','TypeScript','JavaScript','SQL','C','HTML','CSS']}/>
-          <SkillGroup icon={Terminal} title="BACKEND & APIs" detail="SERVICES" items={['FastAPI','Node.js','Express','REST APIs','WebSockets']}/>
-          <SkillGroup icon={Cpu} title="AI / ML" detail="MODELS & OPTIMIZATION" items={['PyTorch','Gymnasium','D3QN','CNN-LSTM','Reinforcement Learning','Genetic Algorithms','PSO']}/>
-          <SkillGroup icon={Network} title="DATA & CLOUD" detail="INFRASTRUCTURE" items={['PostgreSQL','Supabase','Docker','AWS ECS','S3','CloudWatch','Terraform']}/>
-          <SkillGroup icon={Layers3} title="FRONTEND" detail="INTERFACES" items={['React','Streamlit','Recharts','Responsive CSS']}/>
-          <SkillGroup icon={ShieldCheck} title="ENGINEERING TOOLS" detail="QUALITY & COLLABORATION" items={['Git','GitHub','pytest','Vitest','Postman']}/>
-        </div>
-      </section>
-
-      <section id="achievements" className="section-wrap content-section">
-        <SectionLabel icon={Trophy} right="MILESTONES & RECOGNITION">04 / HONORS</SectionLabel>
-        <div className="section-heading"><div><h2>Milestones so far.</h2><p>A few markers from academics, competitions, and building with other people.</p></div></div>
-        <div className="honors-grid">
-          <Honor icon={Trophy} label="HACKATHON" title="HackVerse" result="FINALIST" detail="Finalist recognition." tone="violet"/>
-          <Honor icon={Zap} label="TECH CHALLENGE" title="Datastripe" result="ROUND 2" detail="Selected for the second round." tone="green"/>
-          <Honor icon={ShieldCheck} label="PAYMENTS & AI" title="PayPal AI Hackathon" result="BUILDER" detail="Built TrustOra as part of a team." tone="cyan"/>
-          <Honor icon={GraduationCap} label="ACADEMICS" title="JEE Main" result="96.41 %ILE" detail="Academic entrance examination." tone="cyan"/>
-          <Honor icon={Award} label="OLYMPIAD" title="Physics Olympiad" result="TOP 10%" detail="Centre-level performance." tone="violet"/>
-        </div>
-      </section>
-
-      <section id="about" className="section-wrap about-section">
-        <SectionLabel icon={Activity} right="A LITTLE CONTEXT">05 / APPROACH</SectionLabel>
-        <div className="about-panel panel"><div><span className="micro-label">HOW I LIKE TO WORK</span><h2>Curiosity first.<br/><em>Implementation always.</em></h2></div><div className="about-copy"><p>I enjoy understanding how systems behave under the hood: where requests travel, how state is coordinated, why models make particular decisions, and what happens when things fail.</p><p>I learn best by building, testing, reading existing code, and working through problems that don't have an obvious answer on the first try.</p><div className="about-foot"><span><span className="live-dot"/> CURRENTLY LEARNING & BUILDING</span><span>VIT CHENNAI · CSE '29</span></div></div></div>
-      </section>
-
-      <section id="contact" className="section-wrap contact-section">
-        <SectionLabel icon={Radio} right="COLLABORATION CHANNEL OPEN">06 / CONTACT</SectionLabel>
-        <div className="contact-content"><div><span className="eyebrow"><span className="eyebrow-dot"/> DIRECT CONNECTION</span><h2>Have an interesting problem?<br/><em>Let's build something.</em></h2><p>I'm always glad to connect with engineers, open-source maintainers, and teams working on challenging software problems.</p></div><div className="contact-card panel"><span className="micro-label">PRIMARY INBOX</span><div className="email-line"><Mail size={19}/><b>{email}</b></div><div className="contact-actions"><button className="button button-primary" onClick={copyEmail}>{copied ? <Check size={15}/> : <Copy size={15}/>} {copied ? 'COPIED' : 'COPY EMAIL'}</button><a className="button button-secondary" href={`mailto:${email}`}>SEND EMAIL <ArrowUpRight size={14}/></a></div><div className="contact-socials"><a href="https://github.com/Shravan2307" target="_blank" rel="noreferrer"><Github size={17}/> GitHub <ArrowUpRight size={13}/></a><a href="https://www.linkedin.com/in/shravanpatel1005/" target="_blank" rel="noreferrer"><Linkedin size={17}/> LinkedIn <ArrowUpRight size={13}/></a></div></div></div>
-        <footer className="footer"><span>SHRAVAN PATEL © 2026</span><span>BUILT WITH CURIOSITY <span className="cyan-text">&</span> CODE</span><a href="#home" onClick={() => setActive('home')}>BACK TO TOP ↑</a></footer>
-      </section>
-    </main>
-    <nav className="mobile-dock" aria-label="Mobile navigation">{nav.map(item => { const Icon = item.icon; return <button key={item.id} className={active === item.id ? 'dock-item active' : 'dock-item'} onClick={() => goTo(item.id)}><Icon size={17}/><span>{item.label === 'Open Source' ? 'OSS' : item.label === 'Achievements' ? 'Honors' : item.label === 'Contact' ? 'Ping' : item.label}</span></button>; })}</nav>
-  </div>;
-}
-function SkillGroup({ icon: Icon, title, detail, items }: { icon: IconType; title: string; detail: string; items: string[] }) {
-  return <article className="skill-group panel"><div className="skill-heading"><span><Icon size={16}/>{title}</span><small>{detail}</small></div><div className="skill-tags">{items.map(item => <Tag key={item}>{item}</Tag>)}</div></article>;
-}
-function Honor({ icon: Icon, label, title, result, detail, tone }: { icon: IconType; label: string; title: string; result: string; detail: string; tone: string }) {
-  return <article className="honor-card panel"><div className={`honor-icon ${tone}`}><Icon size={19}/></div><div className="honor-body"><span className="micro-label">{label}</span><h3>{title}</h3><p>{detail}</p></div><Tag tone={tone}>{result}</Tag></article>;
+  );
 }
 
-export default App;
+function Footer({ go }: { go: (p: Page) => void }) {
+  return (
+    <footer className="site">
+      <div className="wrap footer-in">
+        <span>Shravan · VIT Chennai · Crafted as an illustrated digital playground</span>
+        <nav aria-label="Footer">
+          <a href={GITHUB} target="_blank" rel="noreferrer">GitHub</a>
+          <a href={LINKEDIN} target="_blank" rel="noreferrer">LinkedIn</a>
+          <a href={`mailto:${EMAIL}`}>Email</a>
+          <button className="case-link" onClick={() => go('home')}>Back to top ↑</button>
+        </nav>
+      </div>
+    </footer>
+  );
+}
+
+function Dock({ page, go }: { page: Page; go: (p: Page) => void }) {
+  const active = page === 'nexora' ? 'projects' : page;
+  return (
+    <nav className="mobile-dock" aria-label="Mobile navigation">
+      {NAV.map(n => { const Icon = n.icon; return <button key={n.id} className={`dock-item ${active === n.id ? 'active' : ''}`} onClick={() => go(n.id)}><Icon size={19} /><span>{n.short}</span></button>; })}
+    </nav>
+  );
+}
+
+function ArchitectureRow({ items }: { items: Project['architecture'] }) {
+  if (!items) return null;
+  return (
+    <div className="arch-row" aria-hidden="true">
+      {items.map((a, i) => (
+        <span key={a.title} style={{ display: 'contents' }}>
+          <span className="arch-node"><small className="mono">{a.label}</small><b>{a.title}</b><small>{a.detail}</small></span>
+          {i < items.length - 1 && <span className="arch-arrow"><ChevronRight size={18} /></span>}
+        </span>
+      ))}
+    </div>
+  );
+}
+
+function ProjectCard({ p, go, wide = false }: { p: Project; go: (page: Page) => void; wide?: boolean }) {
+  const isNexora = p.id === 'nexora';
+  return (
+    <article className={`sticker project-card tone-${p.tone} ${wide ? 'wide' : ''}`}>
+      <div style={{ flex: 1, minWidth: 0 }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', gap: 10, flexWrap: 'wrap', alignItems: 'flex-start' }}>
+          <span className="badge">{p.planet}</span>
+          {p.status && <span className="planet-label" style={{ color: '#006D36' }}>{p.status}</span>}
+        </div>
+        <h3>{p.title}</h3>
+        <p>{p.blurb}</p>
+        {p.image && !wide && <img className="project-img" src={p.image} alt={p.imageAlt ?? ''} loading="lazy" />}
+        {p.architecture && <ArchitectureRow items={p.architecture} />}
+        {p.contribution && (
+          <ul className="contrib">
+            {p.contribution.map(c => <li key={c}><Check size={15} />{c}</li>)}
+          </ul>
+        )}
+        <div className="chip-row" style={{ marginBottom: 14 }}>{p.stack.map(s => <span className="tag-chip" key={s}>{s}</span>)}</div>
+        <div className="spacer" />
+        <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'center' }}>
+          {isNexora && <button className="btn btn-primary btn-sm" onClick={() => go('nexora')}>Read Case Study <ArrowRight size={15} /></button>}
+          {p.href && <a className="btn btn-sm" href={p.href} target="_blank" rel="noreferrer">{p.hrefLabel ?? 'View'} <ArrowUpRight size={15} /></a>}
+          {!isNexora && !p.href && <span className="mono" style={{ fontSize: 12.5, color: 'var(--muted)' }}>Case study coming soon</span>}
+        </div>
+      </div>
+      {p.image && wide && (
+        <div className="wide-media"><img className="project-img" style={{ marginBottom: 0 }} src={p.image} alt={p.imageAlt ?? ''} loading="lazy" /></div>
+      )}
+    </article>
+  );
+}
+
+function GssocAndHello({ go }: { go: (p: Page) => void }) {
+  return (
+    <section aria-label="Achievements and contact preview">
+      <div className="wrap">
+        <div className="gssoc-grid">
+          <Reveal>
+            <div className="sticker gssoc-card">
+              <span className="eyebrow">Achievement Adventure</span>
+              <h3>GirlScript Summer of Code 2026</h3>
+              <p>Ranked Top 2% globally while collaborating on open-source repositories alongside studies at VIT Chennai. Figures are user-reported from the GSSoC 2026 leaderboard.</p>
+              <div className="stat-row">
+                <div className="stat-box"><b style={{ color: '#00668A' }}>#536</b><small>Global Rank</small></div>
+                <div className="stat-box"><b style={{ color: '#A43073' }}>7,720</b><small>Points</small></div>
+                <div className="stat-box"><b style={{ color: '#006D36' }}>42</b><small>Merged PRs</small></div>
+                <div className="stat-box"><b>12</b><small>Badges</small></div>
+              </div>
+              <div style={{ marginTop: 18, display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'center' }}>
+                <a className="btn btn-sm" href="https://github.com/dhairyagothi/100_days_100_web_project/pull/7232" target="_blank" rel="noreferrer">Featured merged PR #7232 <ArrowUpRight size={14} /></a>
+                <span className="mono" style={{ fontSize: 12, color: 'var(--muted)' }}>Particle Physics + Web Audio Synth Pipeline · 100 Days 100 Web Projects</span>
+              </div>
+            </div>
+          </Reveal>
+          <Reveal>
+            <div className="sticker hello-card">
+              <span className="eyebrow" style={{ color: '#00668A' }}>Say Hello</span>
+              <h3>Let’s build something playful &amp; useful.</h3>
+              <p>Open to software engineering internships, AI product collaborations, and hackathon teams.</p>
+              <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
+                <button className="btn btn-berry" onClick={() => go('contact')}><Mail size={16} /> Send a Note</button>
+                <a className="btn" href={GITHUB} target="_blank" rel="noreferrer"><Github size={16} /> GitHub</a>
+              </div>
+            </div>
+          </Reveal>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function HomePage({ go }: { go: (p: Page) => void }) {
+  const nexora = projects.find(p => p.id === 'nexora')!;
+  const novakin = projects.find(p => p.id === 'novakinmind')!;
+  return (
+    <>
+      <section style={{ paddingTop: 28 }}>
+        <div className="wrap">
+          <div className="hero-grid">
+            <Reveal>
+              <div className="sticker hero-card">
+                <div className="hero-badges">
+                  <Badge tone="badge-yellow"><Sparkles size={13} /> VIT Chennai · B.Tech CS</Badge>
+                  <Badge tone="badge-lav"><Trophy size={13} /> GSSoC ’26 Top 2% · Rank #536</Badge>
+                </div>
+                <h1>Hey! I’m Shravan</h1>
+                <p className="tagline">I turn curious ideas into real-world technology.</p>
+                <p className="lede">Welcome to my illustrated digital playground! I build adaptive AI learning worlds, cloud infrastructure, and safety-first apps — pairing playful storytelling with solid engineering.</p>
+                <div className="hero-actions">
+                  <button className="btn btn-primary" onClick={() => go('projects')}><Compass size={17} /> Explore Projects</button>
+                  <button className="btn btn-yellow" onClick={() => go('about')}><Star size={16} /> About Me</button>
+                </div>
+                <div className="hero-socials">
+                  <a className="btn btn-sm" href={GITHUB} target="_blank" rel="noreferrer"><Github size={15} /> GitHub /Shravan2307</a>
+                  <a className="btn btn-sm" href={LINKEDIN} target="_blank" rel="noreferrer"><Linkedin size={15} /> LinkedIn</a>
+                  <span className="badge badge-green"><span className="live-dot" /> Open to learning &amp; collaboration · India</span>
+                </div>
+              </div>
+            </Reveal>
+            <Reveal>
+              <div className="sticker mascot-card tone-sky">
+                <div className="mascot-top">
+                  <Badge><Sparkles size={13} /> Mascot Companion</Badge>
+                  <span className="star-btn" aria-hidden="true"><Star size={16} fill="currentColor" /></span>
+                </div>
+                <div className="mascot-stage">
+                  <img src="/assets/mascot.webp" alt="Shravan’s 3D mascot — a cute astronaut robot with goggles and a backpack, waving and holding a glowing planet" width={900} height={811} fetchPriority="high" />
+                </div>
+                <div className="mascot-foot">
+                  <div><b>Currently Building</b><small>Nexora &amp; NovakinMind AI Worlds</small></div>
+                  <span className="active-pill">Active</span>
+                </div>
+              </div>
+            </Reveal>
+          </div>
+        </div>
+      </section>
+
+      <section aria-label="Featured projects">
+        <div className="wrap">
+          <div className="section-head universe-head">
+            <div>
+              <Badge tone="badge-pink">Featured Worlds</Badge>
+              <h2 style={{ marginTop: 12 }}>Project Universe</h2>
+            </div>
+            <button className="btn" onClick={() => go('projects')}>View All Worlds <ArrowRight size={16} /></button>
+          </div>
+          <Reveal>
+            <div className="sticker featured-card tone-lavender">
+              <div className="featured-copy">
+                <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+                  <Badge tone="badge-yellow">Featured Project</Badge>
+                  <Badge>Adaptive AI &amp; Diagnostics</Badge>
+                </div>
+                <h3>Nexora</h3>
+                <p>{nexora.blurb}</p>
+                <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
+                  <a className="btn btn-primary" href={NEXORA_LIVE} target="_blank" rel="noreferrer"><Play size={16} /> Live Demo</a>
+                  <button className="btn" onClick={() => go('nexora')}><BookOpen size={16} /> Read Case Study</button>
+                  <a className="btn" href={NEXORA_GITHUB} target="_blank" rel="noreferrer"><Github size={15} /> GitHub</a>
+                  <a className="btn" href={NEXORA_DEVPOST} target="_blank" rel="noreferrer">Devpost <ExternalLink size={15} /></a>
+                </div>
+              </div>
+              <div className="featured-media">
+                <img src="/assets/nexora-world.jpg" alt={nexora.imageAlt} loading="lazy" />
+              </div>
+            </div>
+          </Reveal>
+          <div className="project-grid">
+            <Reveal>
+              <article className="sticker project-card tone-green" style={{ height: '100%' }}>
+                <span className="planet-label" style={{ color: '#006D36' }}>Children’s EdTech · AI</span>
+                <h3>{novakin.title}</h3>
+                <p>{novakin.blurb}</p>
+                {novakin.image && <img className="project-img" src={novakin.image} alt={novakin.imageAlt} loading="lazy" />}
+                <div className="spacer" />
+                <button className="case-link" onClick={() => go('projects')}>Explore {novakin.title} →</button>
+              </article>
+            </Reveal>
+            <Reveal>
+              <article className="sticker project-card" style={{ height: '100%' }}>
+                <span className="planet-label">Start exploring</span>
+                <h3>Every project lives on its own planet</h3>
+                <p>Trust &amp; checkout safety, cloud load balancing, resource optimization, aerospace coordination, and open-source work — each with its own visual identity and engineering story.</p>
+                <div className="spacer" />
+                <button className="btn btn-yellow btn-sm" onClick={() => go('projects')}><Rocket size={15} /> Enter the Project Universe</button>
+              </article>
+            </Reveal>
+          </div>
+        </div>
+      </section>
+      <GssocAndHello go={go} />
+    </>
+  );
+}
+
+const FILTERS = [
+  { id: 'all', label: 'All Worlds' },
+  { id: 'ai', label: 'AI & Learning' },
+  { id: 'trust', label: 'Trust & Safety' },
+  { id: 'cloud', label: 'Cloud & Aerospace' },
+] as const;
+type FilterId = typeof FILTERS[number]['id'];
+
+function ProjectsPage({ go }: { go: (p: Page) => void }) {
+  const [filter, setFilter] = useState<FilterId>('all');
+  const nexora = projects.find(p => p.id === 'nexora')!;
+  const rest = projects.filter(p => p.id !== 'nexora' && (filter === 'all' || p.category === filter));
+  const showNexora = filter === 'all' || filter === 'ai';
+  return (
+    <section style={{ paddingTop: 30 }}>
+      <div className="wrap">
+        <Badge tone="badge-sky">{projects.length} Interactive Worlds</Badge>
+        <div className="section-head" style={{ marginTop: 16 }}>
+          <h2>Project Universe</h2>
+          <p>Every project lives on its own planet with a distinct visual identity, real engineering architecture, and a full story behind why it exists.</p>
+        </div>
+        <div className="filters" role="group" aria-label="Filter projects by category">
+          {FILTERS.map(f => (
+            <button key={f.id} className={`filter-btn ${filter === f.id ? 'active' : ''}`} onClick={() => setFilter(f.id)} aria-pressed={filter === f.id}>
+              {f.label}{f.id === 'all' ? ` (${projects.length})` : ''}
+            </button>
+          ))}
+        </div>
+
+        {showNexora && (
+          <Reveal>
+            <div className="sticker featured-card tone-lavender" style={{ marginBottom: 26 }}>
+              <div className="featured-copy">
+                <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+                  <Badge tone="badge-yellow">Featured Spotlight</Badge>
+                  <Badge>Adaptive AI &amp; Diagnostics</Badge>
+                </div>
+                <h3>Nexora</h3>
+                <p>An AI-powered adaptive learning and misconception diagnosis platform that pinpoints where a learner’s mental model breaks and transforms static study material into personalized, interactive learning journeys.</p>
+                <div className="chip-row">{nexora.stack.map(s => <span className="chip" key={s}>{s}</span>)}</div>
+                <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
+                  <a className="btn btn-primary" href={NEXORA_LIVE} target="_blank" rel="noreferrer"><Play size={16} /> Live Demo</a>
+                  <button className="btn" onClick={() => go('nexora')}>Read Full Case Study <ArrowRight size={16} /></button>
+                  <a className="btn" href={NEXORA_GITHUB} target="_blank" rel="noreferrer"><Github size={15} /> GitHub</a>
+                  <a className="btn" href={NEXORA_DEVPOST} target="_blank" rel="noreferrer">View on Devpost <ExternalLink size={15} /></a>
+                </div>
+              </div>
+              <div className="featured-media"><img src="/assets/nexora-world.jpg" alt={nexora.imageAlt} loading="lazy" /></div>
+            </div>
+          </Reveal>
+        )}
+
+        {rest.length === 0 && !showNexora && <p style={{ fontWeight: 700, color: 'var(--muted)' }}>No worlds in this category yet — check back soon.</p>}
+        <div className="project-grid">
+          {rest.map(p => (
+            <Reveal key={p.id}>
+              <ProjectCard p={p} go={go} />
+            </Reveal>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function NexoraPage({ go }: { go: (p: Page) => void }) {
+  const nexora = projects.find(p => p.id === 'nexora')!;
+  return (
+    <section style={{ paddingTop: 28 }}>
+      <div className="wrap">
+        <button className="back-btn" onClick={() => go('projects')}><ArrowLeft size={16} /> Back to Project Universe</button>
+        <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: -56, marginBottom: 14 }}><Badge tone="badge-yellow">Featured Case Study</Badge></div>
+        <Reveal>
+          <div className="sticker case-hero tone-lavender">
+            <div>
+              <span className="eyebrow" style={{ color: '#674BB5' }}>AI Adaptive Learning &amp; Misconception Diagnosis</span>
+              <h2>Nexora</h2>
+              <p>{nexora.description}</p>
+              <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', marginTop: 20 }}>
+                <a className="btn btn-primary" href={NEXORA_LIVE} target="_blank" rel="noreferrer"><Play size={15} /> Live Demo</a>
+                <a className="btn" href={NEXORA_GITHUB} target="_blank" rel="noreferrer"><Github size={15} /> GitHub Repository</a>
+                <a className="btn" href={NEXORA_DEVPOST} target="_blank" rel="noreferrer">Devpost Submission <ExternalLink size={15} /></a>
+              </div>
+              <p className="mono" style={{ fontSize: 12, color: 'var(--muted)', marginTop: 14 }}>github.com/Shravan2307/Nexora · nexora-learning-hub-2026.vercel.app</p>
+            </div>
+            <img src="/assets/nexora-world.jpg" alt={nexora.imageAlt} />
+          </div>
+        </Reveal>
+
+        <div className="case-duo">
+          <Reveal><div className="sticker case-box">
+            <Badge tone="badge-pink">01 · Problem Statement</Badge>
+            <h3>Static curricula leave learners behind</h3>
+            <p>{nexora.problem}</p>
+          </div></Reveal>
+          <Reveal><div className="sticker case-box">
+            <Badge tone="badge-sky">02 · Proposed Solution</Badge>
+            <h3>Adaptive pathways &amp; misconception diagnosis</h3>
+            <p>{nexora.solution}</p>
+          </div></Reveal>
+        </div>
+
+        <Reveal>
+          <div className="sticker case-box" style={{ marginTop: 22 }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap', alignItems: 'center' }}>
+              <div>
+                <span className="eyebrow" style={{ color: '#00668A' }}>System Blueprint</span>
+                <h3 style={{ fontSize: 28, marginTop: 8 }}>Technical Architecture &amp; AI Implementation</h3>
+              </div>
+              <Badge tone="badge-yellow">Verify Stack from Devpost</Badge>
+            </div>
+            <div className="arch-cards">
+              {nexora.architecture?.map((a, i) => (
+                <div className="arch-card" key={a.title}>
+                  {i === 0 ? <Layers size={20} color="#00668A" /> : i === 1 ? <Cpu size={20} color="#674BB5" /> : <Network size={20} color="#006D36" />}
+                  <h4>{a.title}</h4><p>{a.detail}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+        </Reveal>
+
+        <div className="case-duo">
+          <Reveal><div className="sticker case-box tone-green">
+            <h3>Challenges, Process &amp; Testing</h3>
+            <ul className="contrib">
+              {nexora.contribution?.map(c => <li key={c}><Check size={16} />{c}</li>)}
+              <li><Check size={16} />Exact benchmark metrics &amp; contributor split to be populated from the Devpost submission.</li>
+            </ul>
+          </div></Reveal>
+          <Reveal><div className="sticker case-box tone-yellow">
+            <h3>Demo Video &amp; Screenshots</h3>
+            <p>Dedicated media stage for the product walkthrough video and annotated UI screenshots from the Devpost submission.</p>
+            <div className="demo-stage"><Play size={18} style={{ verticalAlign: '-3px', marginRight: 8 }} />Demo Walkthrough Stage</div>
+            <div style={{ marginTop: 16, display: 'flex', gap: 10, flexWrap: 'wrap' }}><a className="btn btn-primary btn-sm" href={NEXORA_LIVE} target="_blank" rel="noreferrer"><Play size={14} /> Try Live Demo</a><a className="btn btn-sm" href={NEXORA_GITHUB} target="_blank" rel="noreferrer"><Github size={14} /> GitHub Repository</a><a className="btn btn-sm" href={NEXORA_DEVPOST} target="_blank" rel="noreferrer">Watch on Devpost <ArrowUpRight size={14} /></a></div>
+          </div></Reveal>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function LeetCodeSection() {
+  return (
+    <div className="sticker lc-card">
+      <div className="lc-top">
+        <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
+          <Badge tone="badge-sky">Problem-Solving Adventure</Badge>
+          <Badge tone="badge-yellow">Planned Feature — Not Yet Implemented</Badge>
+        </div>
+        <span className="mono" style={{ fontSize: 12, color: 'var(--muted)' }}>Coding Journey · LeetCode</span>
+      </div>
+      <h3>91. Decode Ways</h3>
+      <p>Given a string of digits where “1” maps to A through “26” mapping to Z, count the total number of valid ways to decode the message using overlapping subproblems.</p>
+      <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+        <span className="chip">Dynamic Programming</span><span className="chip">String</span><span className="chip">Algorithmic Problem Solving</span>
+        <Badge tone="badge-yellow">Medium</Badge>
+      </div>
+      <div className="decode-visual" aria-label="Decoding 226 into BBF, VF and BZ — 3 ways">
+        <div className="decode-cell">2 · 2 · 6<span>→ BBF</span></div>
+        <div className="decode-cell hl">22 · 6<span>→ VF</span></div>
+        <div className="decode-cell">2 · 26<span>→ BZ</span></div>
+      </div>
+      <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap', alignItems: 'center' }}>
+        <a className="btn btn-primary" href={LEETCODE_91} target="_blank" rel="noreferrer">View on LeetCode <ExternalLink size={15} /></a>
+        <span className="mono" style={{ fontSize: 12.5, color: 'var(--muted)' }}>DP State Transition · dp[i]</span>
+      </div>
+
+      <div className="lc-grid">
+        <div className="sticker lc-panel">
+          <h4>LeetCode Overview</h4>
+          <p style={{ color: 'var(--muted)', fontWeight: 600 }}>Live solved counts and profile synchronization are intentionally omitted until the Progress page integration is built.</p>
+          <div className="difficulty-row">
+            <div className="diff-box" style={{ background: 'var(--green-soft)' }}>Easy<small>Sync Pending</small></div>
+            <div className="diff-box" style={{ background: 'var(--yellow-soft)' }}>Medium<small>Planned</small></div>
+            <div className="diff-box" style={{ background: 'var(--pink-soft)' }}>Hard<small>Planned</small></div>
+          </div>
+          <div className="planned">LeetCode Profile URL — Pending Repository Link<br />Future Progress page will plot solved questions, difficulty growth, and coding streaks over time.</div>
+        </div>
+        <div className="sticker lc-panel">
+          <h4>Solving History</h4>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', border: '2px solid var(--ink)', borderRadius: 12, padding: '12px 14px', background: '#fff' }}>
+            <span style={{ fontWeight: 800 }}>91. Decode Ways<br /><small className="mono" style={{ color: 'var(--muted)' }}>DP · String</small></span>
+            <Badge tone="badge-yellow">Medium</Badge>
+          </div>
+          <div className="planned" style={{ marginTop: 14 }}>Future entries slot — new solved problems will appear here automatically in a future release.<br /><br />Planned Feature — Not Yet Implemented</div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function AboutPage({ go }: { go: (p: Page) => void }) {
+  return (
+    <>
+      <section style={{ paddingTop: 30 }}>
+        <div className="wrap">
+          <Reveal>
+            <div className="sticker about-card">
+              <Badge tone="badge-pink">About Me</Badge>
+              <h2>Curious builder at VIT Chennai</h2>
+              <p>I’m Shravan, a computer science student at VIT Chennai who loves turning curious questions into working software — whether that’s an AI learning companion, a safety-first app, or cloud load-balancing experiments.</p>
+              <p>I enjoy understanding how systems behave under the hood: where requests travel, how state is coordinated, why models make particular decisions, and what happens when things fail. I learn best by building, testing, reading existing code, and working through problems that don’t have an obvious answer on the first try.</p>
+              <div className="about-duo">
+                <div className="mini-box" style={{ background: 'var(--sky-soft)' }}>
+                  <b>How I Solve Problems</b>
+                  <p>Start with the human story, prototype quickly, and back every playful interface with reliable engineering.</p>
+                </div>
+                <div className="mini-box" style={{ background: 'var(--yellow-soft)' }}>
+                  <b>Currently Exploring</b>
+                  <p>Adaptive AI systems, interactive web storytelling, and open-source collaboration.</p>
+                </div>
+              </div>
+              <div style={{ marginTop: 22, display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'center' }}>
+                <Badge tone="badge-sky">VIT Chennai · Open Source Contributor</Badge>
+                <span className="mono" style={{ fontSize: 12.5, color: 'var(--muted)' }}>“Understand the codebase. Make the change useful. Prove it with tests.”</span>
+              </div>
+            </div>
+          </Reveal>
+        </div>
+      </section>
+
+      <section aria-label="Skills Garden" style={{ paddingTop: 10 }}>
+        <div className="wrap">
+          <div className="section-head">
+            <Badge tone="badge-green">Illustrated Ecosystem</Badge>
+            <h2 style={{ marginTop: 12 }}>Skills Garden</h2>
+            <p>Five living habitats organized by domain — no arbitrary progress bars, just verified tools and technologies I have worked with.</p>
+          </div>
+          <div className="skills-grid">
+            {skillGroups.map(g => (
+              <Reveal key={g.title}>
+                <div className={`sticker skill-card tone-${g.tone}`}>
+                  <h3>{g.title === 'AI & ML' ? <Cpu size={21} /> : g.title === 'Backend & Cloud' ? <Network size={21} /> : g.title === 'Engineering Tools' ? <Terminal size={21} /> : g.title === 'Frontend' ? <Layers size={21} /> : <Code2 size={21} />}{g.title}</h3>
+                  <div className="skill-tags">{g.items.map(i => <span className="chip" key={i}>{i}</span>)}</div>
+                </div>
+              </Reveal>
+            ))}
+            <Reveal>
+              <div className="sticker skill-card tone-lavender" style={{ display: 'flex', flexDirection: 'column', justifyContent: 'center' }}>
+                <h3><ShieldCheck size={21} /> Engineering Manifesto</h3>
+                <p style={{ color: 'var(--muted)', fontWeight: 600, lineHeight: 1.6, margin: 0 }}>“Understand the codebase. Make the change useful. Prove it with tests.”<br /><span className="mono" style={{ fontSize: 12 }}>— Shravan Patel / Working Principle</span></p>
+              </div>
+            </Reveal>
+          </div>
+        </div>
+      </section>
+
+      <section aria-label="Achievement Adventure" style={{ paddingTop: 10 }}>
+        <div className="wrap">
+          <div className="section-head">
+            <Badge tone="badge-yellow">Verified Milestones</Badge>
+            <h2 style={{ marginTop: 12 }}>Achievement Adventure</h2>
+            <p>A few markers from academics, competitions, and building with other people.</p>
+          </div>
+          <div className="achieve-grid">
+            <Reveal><div className="sticker achieve-card tone-lavender">
+              <span className="mono" style={{ fontSize: 12, fontWeight: 700 }}>Open Source · 2026</span>
+              <h3>GirlScript Summer of Code</h3>
+              <p>Global Rank #536 (Top 2%) with 7,720 points, 42 merged PRs, and 12 earned badges — across 2 contribution repositories, alongside a 43,000+ participant cohort.</p>
+            </div></Reveal>
+            <Reveal><div className="sticker achieve-card" style={{ background: 'var(--pink-soft)' }}>
+              <span className="mono" style={{ fontSize: 12, fontWeight: 700 }}>Hackathons</span>
+              <h3>Rapid Product Builder</h3>
+              <p>Shipped hackathon projects including Nexora on Devpost and TrustOra at the PayPal AI Hackathon, tackling real-world learning and safety challenges.</p>
+            </div></Reveal>
+            <Reveal><div className="sticker achieve-card tone-sky">
+              <span className="mono" style={{ fontSize: 12, fontWeight: 700 }}>Education</span>
+              <h3>VIT Chennai</h3>
+              <p>Pursuing Computer Science &amp; Engineering while building AI, cloud, and aerospace side-projects. JEE Main — 96.41 percentile.</p>
+            </div></Reveal>
+          </div>
+
+          <div className="honors-grid" style={{ marginTop: 22 }}>
+            {honors.map(h => (
+              <Reveal key={h.title}>
+                <div className="sticker honor-card">
+                  <span className={`honor-icon tone-${h.tone}`}>{h.title.includes('JEE') ? <GraduationCap size={20} /> : h.title.includes('HackVerse') ? <Trophy size={20} /> : h.title.includes('PayPal') ? <ShieldCheck size={20} /> : h.title.includes('Datastripe') ? <Zap size={20} /> : <Award size={20} />}</span>
+                  <div style={{ flex: 1 }}>
+                    <span className="mono" style={{ fontSize: 11, color: 'var(--muted)', fontWeight: 700 }}>{h.label.toUpperCase()}</span>
+                    <h3>{h.title}</h3><p>{h.detail}</p>
+                  </div>
+                  <Badge tone={h.tone === 'lavender' ? 'badge-lav' : h.tone === 'green' ? 'badge-green' : 'badge-sky'}>{h.result}</Badge>
+                </div>
+              </Reveal>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section aria-label="Coding Journey" style={{ paddingTop: 10 }}>
+        <div className="wrap">
+          <div className="section-head">
+            <h2>Coding Journey · LeetCode</h2>
+            <p>A dedicated home for algorithmic milestones and problem-solving breakdowns — designed to connect with the future Progress page without fabricated statistics.</p>
+          </div>
+          <Reveal><LeetCodeSection /></Reveal>
+        </div>
+      </section>
+      <GssocAndHello go={go} />
+    </>
+  );
+}
+
+function ContactPage({ go }: { go: (p: Page) => void }) {
+  const [copied, setCopied] = useState(false);
+  const copyEmail = async () => {
+    try { await navigator.clipboard.writeText(EMAIL); } catch { /* clipboard unavailable */ }
+    setCopied(true); window.setTimeout(() => setCopied(false), 1800);
+  };
+  return (
+    <section style={{ paddingTop: 30 }}>
+      <div className="wrap">
+        <div className="contact-grid">
+          <Reveal>
+            <div className="sticker contact-card">
+              <span className="eyebrow" style={{ color: '#00668A' }}>Direct Connection</span>
+              <h2>Have an interesting problem?<br />Let’s build something.</h2>
+              <p>I’m always glad to connect with engineers, open-source maintainers, and teams working on challenging software problems — internships, AI product collaborations, and hackathon teams included.</p>
+              <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', marginTop: 20 }}>
+                <button className="btn btn-primary" onClick={() => go('projects')}><Rocket size={16} /> Explore Projects</button>
+                <button className="btn btn-yellow" onClick={() => go('about')}><Star size={16} /> About Me</button>
+              </div>
+            </div>
+          </Reveal>
+          <Reveal>
+            <div className="sticker contact-card">
+              <span className="eyebrow">Primary Inbox</span>
+              <div className="email-box" style={{ margin: '16px 0' }}><Mail size={18} />{EMAIL}</div>
+              <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
+                <button className="btn btn-berry btn-sm" onClick={copyEmail}>{copied ? <Check size={15} /> : <Copy size={15} />}{copied ? 'Copied!' : 'Copy Email'}</button>
+                <a className="btn btn-sm" href={`mailto:${EMAIL}`}>Send Email <ArrowUpRight size={14} /></a>
+              </div>
+              <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', marginTop: 18 }}>
+                <a className="btn btn-sm" href={GITHUB} target="_blank" rel="noreferrer"><Github size={15} /> GitHub</a>
+                <a className="btn btn-sm" href={LINKEDIN} target="_blank" rel="noreferrer"><Linkedin size={15} /> LinkedIn</a>
+                <span className="badge badge-green"><span className="live-dot" /> Open to Internships</span>
+              </div>
+              <p className="mono" style={{ fontSize: 12, color: 'var(--muted)', marginTop: 18 }}>Resume — add your PDF link here when ready. No placeholder file is shipped.</p>
+              <a className="btn btn-sm" href={GITHUB} target="_blank" rel="noreferrer"><FileText size={15} /> Resume via GitHub profile</a>
+            </div>
+          </Reveal>
+        </div>
+        <div style={{ marginTop: 26 }}>
+          <Reveal>
+            <div className="sticker mascot-card tone-sky" style={{ flexDirection: 'row', gap: 22, alignItems: 'center', flexWrap: 'wrap' }}>
+              <img src="/assets/mascot.webp" alt="" aria-hidden="true" style={{ width: 150, height: 'auto', animation: 'floaty 5s ease-in-out infinite' }} loading="lazy" />
+              <div style={{ flex: 1, minWidth: 220 }}>
+                <b style={{ fontFamily: '"Fredoka",sans-serif', fontSize: 22 }}>Thanks for visiting my world!</b>
+                <p style={{ color: 'var(--muted)', fontWeight: 600, margin: '6px 0 0' }}>Curiosity first. Implementation always. — VIT Chennai · CSE ’29</p>
+              </div>
+            </div>
+          </Reveal>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+export default function App() {
+  const [page, setPage] = useState<Page>(() => {
+    const h = window.location.hash.replace('#/', '').replace('#', '');
+    return (['home', 'projects', 'nexora', 'about', 'contact'] as Page[]).includes(h as Page) ? (h as Page) : 'home';
+  });
+  useEffect(() => {
+    document.title = page === 'nexora' ? 'Nexora Case Study — Shravan.world' : page === 'projects' ? 'Project Universe — Shravan.world' : page === 'about' ? 'About, Skills & Coding Journey — Shravan.world' : page === 'contact' ? 'Say Hello — Shravan.world' : 'Shravan — Welcome to My World';
+    window.scrollTo({ top: 0 });
+  }, [page]);
+  useReveal();
+  const go = (p: Page) => { setPage(p); window.history.replaceState(null, '', p === 'home' ? '#/' : `#/${p}`); };
+
+  return (
+    <div>
+      <Header page={page} go={go} />
+      <main key={page}>
+        {page === 'home' && <HomePage go={go} />}
+        {page === 'projects' && <ProjectsPage go={go} />}
+        {page === 'nexora' && <NexoraPage go={go} />}
+        {page === 'about' && <AboutPage go={go} />}
+        {page === 'contact' && <ContactPage go={go} />}
+      </main>
+      <Footer go={go} />
+      <Dock page={page} go={go} />
+    </div>
+  );
+}
